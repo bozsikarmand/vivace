@@ -1,0 +1,122 @@
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+const INTERVALS = new Set([1, 5, 15]);
+const METHODS = new Set(['GET', 'HEAD']);
+const LANGS = new Set(['en', 'hu']);
+
+export function validateConfig(raw) {
+  const errors = [];
+
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('config must be a mapping (page, services, ...)');
+  }
+
+  const page = raw.page ?? {};
+  if (typeof page.title !== 'string' || !page.title.trim()) {
+    errors.push('page.title is required');
+  }
+  if (page.lang !== undefined && !LANGS.has(page.lang)) {
+    errors.push(`page.lang must be one of: ${[...LANGS].join(', ')}`);
+  }
+  if (page.links !== undefined) {
+    if (!Array.isArray(page.links)) errors.push('page.links must be an array of {label, url}');
+    else {
+      for (const [i, l] of page.links.entries()) {
+        if (!l || typeof l.label !== 'string' || typeof l.url !== 'string') {
+          errors.push(`page.links[${i}] must be {label, url}`);
+        }
+      }
+    }
+  }
+
+  let services = [];
+  const seen = new Set();
+  if (!Array.isArray(raw.services) || raw.services.length === 0) {
+    errors.push('services must be a non-empty array');
+  } else {
+    services = raw.services.map((s, i) => {
+      const where = `services[${i}]`;
+      if (!s || typeof s !== 'object') {
+        errors.push(`${where} must be a mapping`);
+        return {};
+      }
+      if (typeof s.id !== 'string' || !SLUG_RE.test(s.id)) {
+        errors.push(`${where}.id ${JSON.stringify(s.id)} must match ${SLUG_RE} (lowercase slug)`);
+      } else if (seen.has(s.id)) {
+        errors.push(`${where}.id "${s.id}" is duplicated`);
+      } else {
+        seen.add(s.id);
+      }
+      if (typeof s.name !== 'string' || !s.name.trim()) errors.push(`${where}.name is required`);
+      try {
+        const u = new URL(s.url);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error();
+      } catch {
+        errors.push(`${where}.url must be an http(s) URL`);
+      }
+      if (s.method !== undefined && !METHODS.has(s.method)) errors.push(`${where}.method must be GET or HEAD`);
+      if (s.expect_status !== undefined && (!Number.isInteger(s.expect_status) || s.expect_status < 100 || s.expect_status > 599)) {
+        errors.push(`${where}.expect_status must be an integer 100-599`);
+      }
+      if (s.expect_body !== undefined && s.expect_body !== null && typeof s.expect_body !== 'string') {
+        errors.push(`${where}.expect_body must be a string or null`);
+      }
+      if (s.timeout_ms !== undefined && (!Number.isInteger(s.timeout_ms) || s.timeout_ms < 500 || s.timeout_ms > 60000)) {
+        errors.push(`${where}.timeout_ms must be an integer 500-60000`);
+      }
+      if (s.interval_min !== undefined && !INTERVALS.has(s.interval_min)) {
+        errors.push(`${where}.interval_min must be one of: 1, 5, 15`);
+      }
+      return {
+        id: s.id,
+        name: typeof s.name === 'string' && s.name.trim() ? s.name.trim() : (s.id ?? 'unnamed'),
+        url: s.url,
+        method: s.method ?? 'GET',
+        expect_status: s.expect_status ?? 200,
+        expect_body: s.expect_body ?? null,
+        timeout_ms: s.timeout_ms ?? 10000,
+        interval_min: s.interval_min ?? 5,
+      };
+    });
+  }
+
+  const history_days = raw.history_days ?? 90;
+  if (!Number.isInteger(history_days) || history_days < 7 || history_days > 365) {
+    errors.push('history_days must be an integer 7-365');
+  }
+
+  let ingest = { enabled: false };
+  if (raw.ingest !== undefined) {
+    if (!raw.ingest || typeof raw.ingest !== 'object' || Array.isArray(raw.ingest)) {
+      errors.push('ingest must be a mapping');
+    } else {
+      ingest = { enabled: Boolean(raw.ingest.enabled) };
+    }
+  }
+
+  if (errors.length) throw new Error(`Invalid config:\n- ${errors.join('\n- ')}`);
+
+  return {
+    page: {
+      title: page.title.trim(),
+      description: typeof page.description === 'string' ? page.description : '',
+      lang: page.lang ?? 'en',
+      links: Array.isArray(page.links) ? page.links.map((l) => ({ label: l.label, url: l.url })) : [],
+    },
+    theme: raw.theme && typeof raw.theme === 'object' && !Array.isArray(raw.theme) ? raw.theme : {},
+    history_days,
+    ingest,
+    services,
+  };
+}
+
+// A service is due when the current UTC minute is divisible by its interval.
+// With a 5-minute cron this yields exact 5/15-minute schedules; a 1-minute
+// interval needs a 1-minute cron to actually run every minute.
+export function isDue(service, date = new Date()) {
+  const minute = date.getUTCHours() * 60 + date.getUTCMinutes();
+  return minute % service.interval_min === 0;
+}
+
+export function barsDays(config) {
+  return Math.min(config.history_days, 90);
+}

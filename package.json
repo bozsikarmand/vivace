@@ -1,0 +1,26 @@
+{
+  "name": "vivace",
+  "version": "0.1.0",
+  "description": "Single-tenant, config-as-code status page. Runs on Cloudflare Workers or Node.js — same core.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "node tools/build-config.mjs && node tools/build-incidents.mjs",
+    "start": "npm run build && node src/platforms/node/server.js",
+    "dev": "npm run build && node --watch src/platforms/node/server.js",
+    "test": "npm run build && node --test test/"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  },
+  "keywords": [
+    "status-page",
+    "uptime",
+    "monitoring",
+    "cloudflare-workers",
+    "self-hosted"
+  ]
+}

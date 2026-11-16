@@ -1,0 +1,48 @@
+/* Example skin: drop this into web/ as theme.css (or @import it at the top of
+   your theme.css) to re-skin vivace with your own design tokens.
+   Replace the values below with your design system's tokens. */
+
+:root {
+  --font: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --text: #23282e;
+  --muted: #6b7280;
+  --border: #e7e4dc;
+  --accent: #0f766e;
+
+  --ok: #0f766e;
+  --ok-soft: #d9f0ec;
+  --warn: #b45309;
+  --warn-soft: #fdf0d5;
+  --bad: #b91c1c;
+  --bad-soft: #fce5e5;
+  --maint: #6d28d9;
+  --maint-soft: #ede9fe;
+  --none: #d6d3cb;
+
+  --radius: 14px;
+  --shadow: 0 1px 3px rgb(35 40 46 / 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181c;
+    --surface: #1c2228;
+    --text: #e8e6e1;
+    --muted: #9aa3ad;
+    --border: #2c343c;
+    --shadow: none;
+
+    --ok: #2dd4bf;
+    --ok-soft: #0c2f2a;
+    --warn: #fbbf24;
+    --warn-soft: #33270c;
+    --bad: #f87171;
+    --bad-soft: #331414;
+    --maint: #a78bfa;
+    --maint-soft: #211a33;
+    --none: #39424b;
+  }
+}

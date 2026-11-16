@@ -1,0 +1,46 @@
+# vivace configuration — the only file you need to edit.
+# Full reference: docs/config-reference.md
+
+page:
+  title: "Acme Status"
+  description: "Live availability of Acme services."
+  lang: en            # en | hu
+  links:
+    - label: "Home"
+      url: "https://example.com"
+    - label: "Support"
+      url: "https://example.com/support"
+
+# How many days of check history to keep (7-365). The bar chart shows at most 90.
+history_days: 90
+
+# Optional theme token overrides — see docs/skinning.md
+# theme:
+#   --accent: "#3b82f6"
+
+# Mode B: let an external checker (CI, cron on another host) push results to
+# POST /api/ingest. Requires the INGEST_TOKEN secret/env var. See
+# docs/self-hosting.md.
+ingest:
+  enabled: false
+
+services:
+  - id: website
+    name: Website
+    url: https://example.com
+    method: GET           # GET | HEAD
+    expect_status: 200    # HTTP status considered "up" (default 200)
+    expect_body: null     # optional substring the response must contain
+    timeout_ms: 10000
+    interval_min: 5       # 1 | 5 | 15
+
+  - id: api
+    name: API
+    url: https://api.example.com/health
+    expect_body: '"status":"ok"'
+
+  - id: docs
+    name: Documentation
+    url: https://docs.example.com
+    method: HEAD
+    interval_min: 15

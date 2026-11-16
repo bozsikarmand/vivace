@@ -1,0 +1,17 @@
+name = "vivace"
+main = "src/platforms/cloudflare/worker.js"
+compatibility_date = "2025-06-01"
+
+# Static frontend — served by Cloudflare's asset layer; /api/* falls through to the Worker.
+[assets]
+directory = "./web"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vivace"
+database_id = "REPLACE_ME" # wrangler d1 create vivace
+
+# Free plan cron granularity is 5 minutes. If you use interval_min: 1 in
+# status.yml, change this to "* * * * *" (requires a paid Workers plan).
+[triggers]
+crons = ["*/5 * * * *"]
