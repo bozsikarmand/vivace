@@ -23,7 +23,8 @@ services:
 - **History** — daily uptime bars (up to 90 days), current state, latency
 - **Incidents as code** — `incidents/*.md` with YAML front matter, no admin panel
 - **Two checker modes** — built-in scheduler, or push results from your own CI/cron via `POST /api/ingest`
-- **i18n** — English and Hungarian UI strings, with an optional visitor-facing language switcher (`page.langs`)
+- **i18n** — English and Hungarian UI strings; the initial language follows the browser, with an optional visitor-facing language switcher (`page.langs`)
+- **Dark mode** — optional `dark` token set with `auto`/`toggle`/`light`/`dark` behaviour (`toggle` gives a persisted ☀️/🌙 switcher; without a `dark` set the built-in `prefers-color-scheme` fallback applies)
 - **Tiny footprint** — the only dependency is `yaml` (build step); Node 22+ uses the built-in SQLite
 
 ## Quick start

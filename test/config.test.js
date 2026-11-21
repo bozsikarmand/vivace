@@ -67,6 +67,25 @@ test('localised title/description accepted as {lang: string} mappings', () => {
   assert.throws(() => validateConfig({ ...minimal, page: { title: { hu: '' } } }), /page\.title is required/);
 });
 
+test('dark mode: defaults, validation, variable set passthrough', () => {
+  const d = validateConfig(minimal);
+  assert.equal(d.dark_mode, 'auto');
+  assert.equal(d.dark, null);
+
+  const c = validateConfig({
+    ...minimal,
+    dark_mode: 'toggle',
+    dark: { '--bg': '#000', '--accent-text': '#fff' },
+  });
+  assert.equal(c.dark_mode, 'toggle');
+  assert.deepEqual(c.dark, { '--bg': '#000', '--accent-text': '#fff' });
+
+  assert.throws(() => validateConfig({ ...minimal, dark_mode: 'sometimes' }), /dark_mode/);
+  assert.throws(() => validateConfig({ ...minimal, dark: 'yes' }), /dark must be a mapping/);
+  assert.throws(() => validateConfig({ ...minimal, dark: { bg: '#000' } }), /dark\.bg/);
+  assert.throws(() => validateConfig({ ...minimal, dark: { '--bg': 5 } }), /dark\.--bg/);
+});
+
 test('ingest flag parsed', () => {
   const c = validateConfig({ ...minimal, ingest: { enabled: true } });
   assert.equal(c.ingest.enabled, true);

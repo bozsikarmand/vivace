@@ -2,6 +2,7 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const INTERVALS = new Set([1, 5, 15]);
 const METHODS = new Set(['GET', 'HEAD']);
 const LANGS = new Set(['en', 'hu']);
+const DARK_MODES = new Set(['auto', 'toggle', 'light', 'dark']);
 
 // A user-facing string is either a plain string or a {lang: string} mapping
 // with at least one non-empty value (used for per-language title/description).
@@ -137,6 +138,31 @@ export function validateConfig(raw) {
     }
   }
 
+  // Optional dark-mode variable set + behaviour:
+  //   auto   (default) follow the system, no toggle button
+  //   toggle visitor switcher, choice persisted in localStorage
+  //   light / dark   forced, no toggle button
+  // Without a `dark` set the built-in prefers-color-scheme fallback is used.
+  let dark = null;
+  if (raw.dark !== undefined) {
+    if (!raw.dark || typeof raw.dark !== 'object' || Array.isArray(raw.dark)) {
+      errors.push('dark must be a mapping of CSS custom properties');
+    } else {
+      dark = {};
+      for (const [k, v] of Object.entries(raw.dark)) {
+        if (!/^--[a-z-]+$/.test(k) || typeof v !== 'string') {
+          errors.push(`dark.${k} must be a CSS custom property name (--...) with a string value`);
+          continue;
+        }
+        dark[k] = v;
+      }
+    }
+  }
+  let dark_mode = raw.dark_mode ?? 'auto';
+  if (!DARK_MODES.has(dark_mode)) {
+    errors.push(`dark_mode must be one of: ${[...DARK_MODES].join(', ')}`);
+  }
+
   if (errors.length) throw new Error(`Invalid config:\n- ${errors.join('\n- ')}`);
 
   return {
@@ -148,6 +174,8 @@ export function validateConfig(raw) {
       links: Array.isArray(page.links) ? page.links.map((l) => ({ label: l.label, url: l.url })) : [],
     },
     theme: raw.theme && typeof raw.theme === 'object' && !Array.isArray(raw.theme) ? raw.theme : {},
+    dark,
+    dark_mode,
     history_days,
     ingest,
     services,

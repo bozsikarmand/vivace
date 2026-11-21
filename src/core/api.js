@@ -21,6 +21,8 @@ export async function buildStatusResponse({ config, storage, db, incidents = [],
   return {
     page: config.page,
     theme: config.theme,
+    dark: config.dark ?? null,
+    dark_mode: config.dark_mode,
     generated_at: now.toISOString(),
     history_days: config.history_days,
     services: config.services.map((s) => ({

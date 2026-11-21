@@ -20,6 +20,7 @@ const STRINGS = {
     updated: (iso, locale) => `Updated ${new Date(iso).toLocaleString(locale)}`,
     loadError: 'Failed to load status. Is the API reachable?',
     langLabel: 'Language',
+    themeLabel: 'Colour theme',
   },
   hu: {
     locale: 'hu-HU',
@@ -42,6 +43,7 @@ const STRINGS = {
     updated: (iso, locale) => `Frissítve: ${new Date(iso).toLocaleString(locale)}`,
     loadError: 'Az állapot nem tölthető be. Elérhető az API?',
     langLabel: 'Nyelv',
+    themeLabel: 'Színséma',
   },
 };
 
@@ -68,8 +70,14 @@ async function main() {
 
   const defaultLang = data.page?.lang ?? 'en';
   const langs = data.page?.langs?.length ? data.page.langs : [defaultLang];
+  // Visitor preference wins; otherwise follow the browser language.
   let current = localStorage.getItem('vivace-lang');
-  if (!langs.includes(current)) current = defaultLang;
+  if (!langs.includes(current)) {
+    const browserLang = (navigator.language || '').slice(0, 2).toLowerCase();
+    current = langs.includes(browserLang) ? browserLang : defaultLang;
+  }
+
+  initTheme(data);
 
   renderLangSwitch(langs, current, (lang) => {
     current = lang;
@@ -114,7 +122,6 @@ function render(data, lang) {
   const serviceNames = new Map(data.services.map((s) => [s.id, s.name]));
 
   const pageTitle = pickText(data.page.title, lang, defaultLang);
-  injectTheme(data.theme);
   document.documentElement.lang = lang;
   document.title = `${pageTitle} — ${t.docSuffix}`;
   document.querySelector('#page-title').textContent = pageTitle;
@@ -129,15 +136,91 @@ function render(data, lang) {
   renderFooterLinks(data.page.links ?? []);
 }
 
+// --- Colour theme ------------------------------------------------------------
+// With a config `dark` variable set we take over from the prefers-color-scheme
+// fallback and resolve the active theme ourselves:
+//   dark_mode 'auto'   → follow the system, live
+//   dark_mode 'toggle' → visitor switcher, persisted in localStorage
+//   dark_mode 'light'/'dark' → forced, no switcher
+// The active variable set is re-injected on every change so it always wins
+// over the stylesheet.
+let themeState = null;
+
+function initTheme(data) {
+  const btn = document.querySelector('#theme-switch');
+  const vars = { light: data.theme, dark: data.dark };
+  themeState = {
+    btn,
+    vars,
+    mode: data.dark ? data.dark_mode : null,
+    dark: null,
+  };
+  if (!themeState.mode) {
+    btn.hidden = true;
+    return; // no dark set — the CSS prefers-color-scheme fallback applies
+  }
+  // From here on the JS is the source of truth; disable the CSS fallback.
+  document.documentElement.dataset.vivaceManaged = '';
+
+  const stored = localStorage.getItem('vivace-theme');
+  const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  if (themeState.mode === 'dark') themeState.dark = true;
+  else if (themeState.mode === 'light') themeState.dark = false;
+  else themeState.dark = stored === 'dark' || stored === 'light' ? stored === 'dark' : systemDark;
+
+  if (themeState.mode === 'toggle') {
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      themeState.dark = !themeState.dark;
+      localStorage.setItem('vivace-theme', themeState.dark ? 'dark' : 'light');
+      applyTheme();
+    });
+  }
+
+  // In auto (and stored-less toggle) mode, track the system preference live.
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    const storedNow = localStorage.getItem('vivace-theme');
+    if (themeState.mode === 'auto' || (themeState.mode === 'toggle' && storedNow !== 'dark' && storedNow !== 'light')) {
+      themeState.dark = e.matches;
+      applyTheme();
+    }
+  });
+
+  applyTheme();
+}
+
+function applyTheme() {
+  const { btn, vars, mode } = themeState;
+  const set = themeState.dark ? vars.dark : vars.light;
+  const entries = Object.entries(set ?? {}).filter(([k]) => /^--[a-z-]+$/.test(k));
+  if (entries.length) {
+    let style = document.querySelector('style[data-vivace-active-theme]');
+    if (!style) {
+      style = document.createElement('style');
+      style.dataset.vivaceActiveTheme = '';
+      document.head.appendChild(style);
+    }
+    style.textContent = `:root { ${entries.map(([k, v]) => `${k}: ${v}`).join('; ')} }`;
+  }
+  document.documentElement.dataset.vivaceDark = themeState.dark ? 'true' : 'false';
+  if (mode === 'toggle' && btn) {
+    btn.textContent = themeState.dark ? '☀️' : '🌙';
+    btn.setAttribute('aria-pressed', themeState.dark ? 'true' : 'false');
+  }
+}
+
 function syncLangSwitch(lang, t) {
   const nav = document.querySelector('#lang-switch');
-  if (nav.hidden) return;
-  nav.setAttribute('aria-label', t.langLabel);
-  for (const b of nav.querySelectorAll('button')) {
-    const active = b.lang === lang;
-    b.setAttribute('aria-pressed', active ? 'true' : 'false');
-    b.classList.toggle('is-active', active);
+  if (!nav.hidden) {
+    nav.setAttribute('aria-label', t.langLabel);
+    for (const b of nav.querySelectorAll('button')) {
+      const active = b.lang === lang;
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      b.classList.toggle('is-active', active);
+    }
   }
+  const themeBtn = document.querySelector('#theme-switch');
+  if (themeBtn && !themeBtn.hidden) themeBtn.setAttribute('aria-label', t.themeLabel);
 }
 
 function computeOverall(data, now = Date.now()) {
@@ -242,16 +325,6 @@ function renderFooterLinks(links) {
       return a;
     }),
   );
-}
-
-function injectTheme(theme) {
-  if (!theme || typeof theme !== 'object') return;
-  const vars = Object.entries(theme).filter(([k]) => /^--[a-z-]+$/.test(k));
-  if (!vars.length) return;
-  const style = document.createElement('style');
-  style.dataset.vivaceTheme = '';
-  style.textContent = `:root { ${vars.map(([k, v]) => `${k}: ${v}`).join('; ')} }`;
-  document.head.appendChild(style);
 }
 
 function esc(s) {

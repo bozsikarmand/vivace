@@ -10,6 +10,8 @@ restart the Node server, which rebuilds automatically via `npm start`).
 | `page` | mapping | required | See below. |
 | `history_days` | int | `90` | Days of check history to keep (7–365). The bar chart shows at most 90 days. |
 | `theme` | mapping | `{}` | Optional CSS token overrides, see `docs/skinning.md`. |
+| `dark` | mapping | none | CSS token overrides for dark mode. When set, the JS takes over theme handling from the `prefers-color-scheme` fallback. |
+| `dark_mode` | `auto` \| `toggle` \| `light` \| `dark` | `auto` | `auto`: follow the system live. `toggle`: visitor switcher (☀️/🌙), persisted in `localStorage`. `light`/`dark`: forced, no switcher. |
 | `ingest.enabled` | bool | `false` | Enable `POST /api/ingest` for external checkers. Requires `INGEST_TOKEN` (env var / wrangler secret). |
 | `services` | array | required | At least one. Order defines display order. |
 
