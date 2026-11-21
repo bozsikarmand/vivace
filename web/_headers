@@ -1,0 +1,5 @@
+# Revalidate on every load (etag) — status pages must never lie because of
+# a stale script after a redeploy. The API route is worker-handled and
+# unaffected by these asset headers.
+/*
+  Cache-Control: no-cache
