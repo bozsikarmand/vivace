@@ -3,6 +3,39 @@ const INTERVALS = new Set([1, 5, 15]);
 const METHODS = new Set(['GET', 'HEAD']);
 const LANGS = new Set(['en', 'hu']);
 
+// A user-facing string is either a plain string or a {lang: string} mapping
+// with at least one non-empty value (used for per-language title/description).
+function validateLocalised(raw, field, errors, { required = false } = {}) {
+  if (typeof raw === 'string') {
+    if (required && !raw.trim()) errors.push(`${field} is required`);
+    return raw.trim();
+  }
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    let any = false;
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (!LANGS.has(k)) {
+        errors.push(`${field}.${k} must be one of: ${[...LANGS].join(', ')}`);
+        continue;
+      }
+      if (typeof v !== 'string') {
+        errors.push(`${field}.${k} must be a string`);
+        continue;
+      }
+      if (v.trim()) any = true;
+      out[k] = v;
+    }
+    if (required && !any) errors.push(`${field} is required`);
+    return out;
+  }
+  if (raw === undefined || raw === null) {
+    if (required) errors.push(`${field} is required`);
+    return required ? '' : '';
+  }
+  errors.push(`${field} must be a string or a {lang: string} mapping`);
+  return typeof raw === 'string' ? raw : '';
+}
+
 export function validateConfig(raw) {
   const errors = [];
 
@@ -11,11 +44,22 @@ export function validateConfig(raw) {
   }
 
   const page = raw.page ?? {};
-  if (typeof page.title !== 'string' || !page.title.trim()) {
-    errors.push('page.title is required');
-  }
+  const title = validateLocalised(page.title, 'page.title', errors, { required: true });
+  const description = validateLocalised(page.description, 'page.description', errors);
+  const lang = page.lang ?? 'en';
   if (page.lang !== undefined && !LANGS.has(page.lang)) {
     errors.push(`page.lang must be one of: ${[...LANGS].join(', ')}`);
+  }
+
+  // Optional language switcher: page.langs lists every language the frontend
+  // offers to the visitor. Defaults to the single default language.
+  let langs = [lang];
+  if (page.langs !== undefined) {
+    if (!Array.isArray(page.langs) || page.langs.some((l) => !LANGS.has(l))) {
+      errors.push(`page.langs must be an array of: ${[...LANGS].join(', ')}`);
+    } else {
+      langs = [...new Set(page.langs)];
+    }
   }
   if (page.links !== undefined) {
     if (!Array.isArray(page.links)) errors.push('page.links must be an array of {label, url}');
@@ -97,9 +141,10 @@ export function validateConfig(raw) {
 
   return {
     page: {
-      title: page.title.trim(),
-      description: typeof page.description === 'string' ? page.description : '',
-      lang: page.lang ?? 'en',
+      title,
+      description,
+      lang,
+      langs,
       links: Array.isArray(page.links) ? page.links.map((l) => ({ label: l.label, url: l.url })) : [],
     },
     theme: raw.theme && typeof raw.theme === 'object' && !Array.isArray(raw.theme) ? raw.theme : {},

@@ -23,7 +23,7 @@ services:
 - **History** — daily uptime bars (up to 90 days), current state, latency
 - **Incidents as code** — `incidents/*.md` with YAML front matter, no admin panel
 - **Two checker modes** — built-in scheduler, or push results from your own CI/cron via `POST /api/ingest`
-- **i18n** — English and Hungarian UI strings
+- **i18n** — English and Hungarian UI strings, with an optional visitor-facing language switcher (`page.langs`)
 - **Tiny footprint** — the only dependency is `yaml` (build step); Node 22+ uses the built-in SQLite
 
 ## Quick start

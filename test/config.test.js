@@ -39,6 +39,34 @@ test('unknown lang and bad history_days rejected', () => {
   assert.throws(() => validateConfig({ ...minimal, history_days: 3 }), /history_days/);
 });
 
+test('langs defaults to the default language; validated and deduped when set', () => {
+  assert.deepEqual(validateConfig(minimal).page.langs, ['en']);
+
+  const c = validateConfig({ ...minimal, page: { title: 'T', lang: 'hu', langs: ['hu', 'en', 'hu'] } });
+  assert.deepEqual(c.page.langs, ['hu', 'en']);
+
+  assert.throws(() => validateConfig({ ...minimal, page: { title: 'T', langs: 'hu' } }), /page\.langs/);
+  assert.throws(() => validateConfig({ ...minimal, page: { title: 'T', langs: ['de'] } }), /page\.langs/);
+});
+
+test('localised title/description accepted as {lang: string} mappings', () => {
+  const c = validateConfig({
+    ...minimal,
+    page: {
+      title: { hu: 'Állapot', en: 'Status' },
+      description: { hu: 'Elérhetőség', en: 'Availability' },
+      lang: 'hu',
+      langs: ['hu', 'en'],
+    },
+  });
+  assert.deepEqual(c.page.title, { hu: 'Állapot', en: 'Status' });
+  assert.deepEqual(c.page.description, { hu: 'Elérhetőség', en: 'Availability' });
+
+  assert.throws(() => validateConfig({ ...minimal, page: { title: { de: 'X' } } }), /page\.title\.de/);
+  assert.throws(() => validateConfig({ ...minimal, page: { title: 42 } }), /page\.title/);
+  assert.throws(() => validateConfig({ ...minimal, page: { title: { hu: '' } } }), /page\.title is required/);
+});
+
 test('ingest flag parsed', () => {
   const c = validateConfig({ ...minimal, ingest: { enabled: true } });
   assert.equal(c.ingest.enabled, true);

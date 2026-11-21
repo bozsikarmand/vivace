@@ -17,9 +17,10 @@ restart the Node server, which rebuilds automatically via `npm start`).
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `title` | string | required | Shown in the header and `<title>`. |
-| `description` | string | `""` | Subtitle under the title. |
-| `lang` | `en` \| `hu` | `en` | UI language. |
+| `title` | string \| `{lang: string}` | required | Shown in the header and `<title>`. With multiple `langs`, provide an object per language. |
+| `description` | string \| `{lang: string}` | `""` | Subtitle under the title. Same localisation rules as `title`. |
+| `lang` | `en` \| `hu` | `en` | Default UI language. |
+| `langs` | array of `en` \| `hu` | `[lang]` | Offer a language switcher for every listed language. The visitor's choice is remembered in `localStorage`. |
 | `links` | array of `{label, url}` | `[]` | Footer links. |
 
 ## `services[]`
