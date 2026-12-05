@@ -1,0 +1,8 @@
+node_modules
+data
+.wrangler
+.git
+.github
+src/generated
+.env
+*.log

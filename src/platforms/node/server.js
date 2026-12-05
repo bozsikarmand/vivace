@@ -28,6 +28,8 @@ const PORT = Number(process.env.PORT ?? 8787);
 const DB_PATH = process.env.DB_PATH ?? path.join(ROOT, 'data', 'vivace.db');
 const INGEST_TOKEN = process.env.INGEST_TOKEN ?? null;
 const RUN_TOKEN = process.env.RUN_TOKEN ?? null;
+// CHECKS=off disables the built-in scheduler (demo data / external checkers only).
+const SCHEDULER_ON = process.env.CHECKS !== 'off';
 const RETENTION_SLACK_SEC = 86400;
 
 await mkdir(path.dirname(DB_PATH), { recursive: true });
@@ -134,16 +136,18 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-setInterval(() => {
-  runChecks().catch((err) => console.error('check round failed:', err));
-}, 60000).unref();
+if (SCHEDULER_ON) {
+  setInterval(() => {
+    runChecks().catch((err) => console.error('check round failed:', err));
+  }, 60000).unref();
 
-setTimeout(() => {
-  runChecks().catch((err) => console.error('initial check round failed:', err));
-}, 1500);
+  setTimeout(() => {
+    runChecks().catch((err) => console.error('initial check round failed:', err));
+  }, 1500);
+}
 
 server.listen(PORT, () => {
-  console.log(`vivace listening on http://localhost:${PORT} (db: ${DB_PATH})`);
+  console.log(`vivace listening on http://localhost:${PORT} (db: ${DB_PATH}${SCHEDULER_ON ? '' : ', checks off'})`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

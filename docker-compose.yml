@@ -1,0 +1,27 @@
+# Local demo / self-hosting: `docker compose up --build`,
+# then open http://localhost:8787 (change the host port with HOST_PORT=...).
+services:
+  vivace:
+    build: .
+    ports:
+      - "${HOST_PORT:-8787}:8787"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8787"
+      DB_PATH: /app/data/vivace.db
+    volumes:
+      - vivace-data:/app/data
+    # With DEMO_SEED=1 (default) an empty database first gets ~90 days of
+    # synthetic history, so the uptime bars are not blank on first start.
+    command:
+      - sh
+      - -c
+      - |
+        if [ "$${DEMO_SEED:-1}" = "1" ]; then node tools/seed-demo.mjs --if-empty; fi
+        exec node src/platforms/node/server.js
+    restart: unless-stopped
+
+volumes:
+  vivace-data:

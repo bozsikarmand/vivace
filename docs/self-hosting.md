@@ -24,7 +24,7 @@ npx wrangler deploy
 
 ## Shape 2 — Node.js
 
-Requirements: Node ≥ 22.5 (uses `node:sqlite`, no native modules).
+Requirements: Node ≥ 22.13 (uses the built-in `node:sqlite`, no native modules).
 
 ```bash
 npm install

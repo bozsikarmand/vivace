@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Demo seed smoke test
+        run: |
+          export DB_PATH="$RUNNER_TEMP/demo.db"
+          node tools/seed-demo.mjs --reset
+          PORT=8799 CHECKS=off node src/platforms/node/server.js &
+          for i in $(seq 1 20); do curl -fs http://localhost:8799/api/status > status.json && break; sleep 0.5; done
+          node -e "const s=require('./status.json'); const d=s.services[0].days.filter(x=>x.total>0).length; console.log('days with data:', d); if (d < 80) process.exit(1)"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vivace:ci .
