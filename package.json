@@ -11,7 +11,7 @@
     "build": "node tools/build-config.mjs && node tools/build-incidents.mjs",
     "start": "npm run build && node src/platforms/node/server.js",
     "dev": "npm run build && node --watch src/platforms/node/server.js",
-    "test": "npm run build && node --test test/",
+    "test": "npm run build && node --test \"test/*.test.js\"",
     "seed:demo": "node tools/seed-demo.mjs --reset",
     "demo": "npm run build && node tools/seed-demo.mjs --reset && CHECKS=off node src/platforms/node/server.js"
   },
