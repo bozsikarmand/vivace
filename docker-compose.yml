@@ -11,6 +11,9 @@ services:
     environment:
       PORT: "8787"
       DB_PATH: /app/data/vivace.db
+      # Demo default: no live probes of the placeholder services. Set CHECKS=on
+      # (shell or .env) to run the built-in scheduler.
+      CHECKS: "${CHECKS:-off}"
     volumes:
       - vivace-data:/app/data
     # With DEMO_SEED=1 (default) an empty database first gets ~90 days of

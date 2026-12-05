@@ -50,7 +50,7 @@ Use another port with `PORT=8790 npm run demo`.
 With Docker instead:
 
 ```bash
-docker compose up --build     # seeds an empty DB, then serves on :8787
+docker compose up --build     # seeds an empty DB, serves on :8787 with checks off (CHECKS=on to probe)
 docker compose down -v        # stop and remove the demo volume
 ```
 
@@ -90,7 +90,7 @@ docker run -p 8787:8787 -v vivace-data:/app/data vivace
 ```
 
 ```bash
-docker compose up --build              # same image, plus optional demo seed (DEMO_SEED=0 to skip)
+CHECKS=on DEMO_SEED=0 docker compose up --build   # same image via compose, live checks, no demo seed
 ```
 
 Optional environment variables (see [`.env.example`](.env.example)): `PORT`
