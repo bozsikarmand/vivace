@@ -5,3 +5,6 @@ src/generated/
 .DS_Store
 *.log
 .env
+
+# Local Claude Code notes
+CLAUDE.md
