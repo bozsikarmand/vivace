@@ -1,3 +1,5 @@
+**English** · [Magyar](README.hu.md)
+
 # vivace
 
 [![CI](https://github.com/bozsikarmand/vivace/actions/workflows/ci.yml/badge.svg)](https://github.com/bozsikarmand/vivace/actions/workflows/ci.yml)
@@ -28,6 +30,22 @@ services:
 - **i18n** — English and Hungarian UI strings; the initial language follows the browser, with an optional visitor-facing language switcher (`page.langs`)
 - **Dark mode** — optional `dark` token set with `auto`/`toggle`/`light`/`dark` behaviour (`toggle` gives a persisted ☀️/🌙 switcher; without a `dark` set the built-in `prefers-color-scheme` fallback applies)
 - **Tiny footprint** — the only dependency is `yaml` (build step); Node 22.13+ uses the built-in SQLite
+
+## Status
+
+Active. Version 0.1.0, first released in November 2026. The author's own
+instance runs at status.armands.dev from the
+[status-armands](https://github.com/bozsikarmand/status-armands) overlay repo.
+
+**Why:** a status page for a handful of personal sites should not need an
+account, an admin UI or a database server. Everything that describes the page
+lives in version-controlled files (`status.yml`, `incidents/*.md`); the
+database only holds check results.
+
+## Requirements
+
+- Node.js 22.13+ (built-in `node:sqlite`), or Docker
+- For Cloudflare: a Cloudflare account, Wrangler (`npx wrangler`) and a D1 database
 
 ## Quick start for reviewers
 
@@ -95,7 +113,12 @@ CHECKS=on DEMO_SEED=0 docker compose up --build   # same image via compose, live
 
 Optional environment variables (see [`.env.example`](.env.example)): `PORT`
 (default `8787`), `DB_PATH`, `INGEST_TOKEN`, `RUN_TOKEN` (protects `POST
-/api/run`), `CHECKS=off` (disable the built-in scheduler).
+/api/run`), `CHECKS=off` (disable the built-in scheduler), and for
+`docker compose` only `DEMO_SEED` and `HOST_PORT`.
+
+The Cloudflare cron in `wrangler.toml` runs every 5 minutes, the free-plan
+minimum. `interval_min: 1` needs the cron changed to `* * * * *`, which
+requires a paid Workers plan. The Node scheduler ticks every minute.
 
 ## How it fits together
 
@@ -127,6 +150,22 @@ incidents/*.md ─build▶ src/generated/incidents.js
     -d '{"service":"website","ok":1,"status_code":200,"response_ms":123}'
   ```
 
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `status.yml` | Page settings and the monitored services |
+| `incidents/` | Incident posts as Markdown with YAML front matter |
+| `src/core/` | Platform-neutral logic: `config`, `checker`, `stats`, `incidents`, `api` |
+| `src/storage/` | `d1.js` (Cloudflare), `sqlite.js` (Node), shared queries in `sql.js` |
+| `src/platforms/` | Thin adapters: `cloudflare/worker.js`, `node/server.js` |
+| `src/generated/` | Build output from `status.yml` and `incidents/`; do not edit |
+| `schema.sql` | Database schema (D1 and SQLite) |
+| `web/` | Static frontend: `index.html`, `app.js`, `theme.css`, `themes/` |
+| `tools/` | Build scripts and the demo seeder |
+| `test/` | `node:test` suites |
+| `docs/` | Configuration, self-hosting and skinning guides |
+
 ## Configuration & operations
 
 - [`docs/config-reference.md`](docs/config-reference.md) — every `status.yml` field
@@ -143,6 +182,10 @@ npm run seed:demo # reset data/vivace.db with ~90 days of synthetic history
 CI (GitHub Actions, `.github/workflows/ci.yml`) runs `npm test` on Node 22 and
 24, a seed + `/api/status` smoke test, and `docker build`.
 
-## License
+## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE).
+
+## Author
+
+Armand Viktor Bozsik
