@@ -1,3 +1,5 @@
+**English** · [Magyar](config-reference.hu.md)
+
 # Configuration reference
 
 Everything lives in `status.yml`. After editing, run `npm run build` (or

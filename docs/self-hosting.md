@@ -1,3 +1,5 @@
+**English** · [Magyar](self-hosting.hu.md)
+
 # Self-hosting
 
 vivace has two deployment shapes: **Cloudflare** (managed) and **Node.js**

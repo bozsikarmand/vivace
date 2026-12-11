@@ -1,3 +1,5 @@
+**English** · [Magyar](skinning.hu.md)
+
 # Skinning
 
 The frontend is plain CSS custom properties. Everything themeable lives at the
