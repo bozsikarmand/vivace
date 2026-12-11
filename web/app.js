@@ -1,51 +1,4 @@
-const STRINGS = {
-  en: {
-    locale: undefined,
-    docSuffix: 'status',
-    loading: 'Loading…',
-    operational: 'Operational',
-    down: 'Down',
-    noData: 'No data',
-    allOperational: 'All systems operational',
-    degraded: 'Degraded performance',
-    partialOutage: 'Partial outage',
-    majorOutage: 'Major outage',
-    maintenance: 'Maintenance',
-    incidents: 'Incidents',
-    noIncidents: 'No incidents reported.',
-    ongoing: 'Ongoing',
-    resolved: 'Resolved',
-    allServices: 'All services',
-    dayTooltip: (d, u) => (u === null ? `${d} — no data` : `${d} — ${u}% uptime`),
-    updated: (iso, locale) => `Updated ${new Date(iso).toLocaleString(locale)}`,
-    loadError: 'Failed to load status. Is the API reachable?',
-    langLabel: 'Language',
-    themeLabel: 'Colour theme',
-  },
-  hu: {
-    locale: 'hu-HU',
-    docSuffix: 'státusz',
-    loading: 'Betöltés…',
-    operational: 'Üzemel',
-    down: 'Leállt',
-    noData: 'Nincs adat',
-    allOperational: 'Minden rendszer üzemel',
-    degraded: 'Csökkent teljesítmény',
-    partialOutage: 'Részleges leállás',
-    majorOutage: 'Súlyos leállás',
-    maintenance: 'Karbantartás',
-    incidents: 'Incidensek',
-    noIncidents: 'Nem jelentettek incidenst.',
-    ongoing: 'Folyamatban',
-    resolved: 'Megoldva',
-    allServices: 'Összes szolgáltatás',
-    dayTooltip: (d, u) => (u === null ? `${d} — nincs adat` : `${d} — ${u}% elérhetőség`),
-    updated: (iso, locale) => `Frissítve: ${new Date(iso).toLocaleString(locale)}`,
-    loadError: 'Az állapot nem tölthető be. Elérhető az API?',
-    langLabel: 'Nyelv',
-    themeLabel: 'Színséma',
-  },
-};
+import { STRINGS } from './i18n.js';
 
 const SEVERITY_KEYS = { maintenance: 'maintenance', degraded: 'degraded', partial: 'partialOutage', major: 'majorOutage' };
 const SEVERITY_ORDER = ['maintenance', 'degraded', 'partial', 'major'];
@@ -127,6 +80,7 @@ function render(data, lang) {
   document.querySelector('#page-title').textContent = pageTitle;
   document.querySelector('#page-description').textContent = pickText(data.page.description, lang, defaultLang);
   document.querySelector('#updated').textContent = t.updated(data.generated_at, t.locale);
+  document.querySelector('#powered-by').textContent = t.poweredBy;
   syncLangSwitch(lang, t);
 
   renderOverall(data, t);
@@ -268,7 +222,7 @@ function serviceCard(s, t) {
       <span class="pill pill-${state}">${esc(stateLabel)}</span>
     </header>
     <div class="bars" role="img"
-         aria-label="${esc(s.name)} uptime history">
+         aria-label="${esc(t.uptimeHistory(s.name))}">
       ${s.days.map((d) => `<div class="bar bar-${barClass(d)}" title="${esc(t.dayTooltip(d.date, d.uptime))}"></div>`).join('')}
     </div>
     <footer class="card-footer muted small">

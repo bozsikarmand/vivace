@@ -55,7 +55,7 @@ No Cloudflare account needed. Requires **Node.js 22.13+** (built-in
 ```bash
 git clone https://github.com/bozsikarmand/vivace.git && cd vivace
 npm ci
-npm test          # node:test — config, checker, stats, storage, API
+npm test          # node:test — config, checker, stats, storage, API, i18n
 npm run demo      # build + seed ~90 days of synthetic history + serve on :8787
 ```
 
@@ -161,7 +161,7 @@ incidents/*.md ─build▶ src/generated/incidents.js
 | `src/platforms/` | Thin adapters: `cloudflare/worker.js`, `node/server.js` |
 | `src/generated/` | Build output from `status.yml` and `incidents/`; do not edit |
 | `schema.sql` | Database schema (D1 and SQLite) |
-| `web/` | Static frontend: `index.html`, `app.js`, `theme.css`, `themes/` |
+| `web/` | Static frontend: `index.html`, `app.js`, `i18n.js` (en + hu UI strings), `theme.css`, `themes/` |
 | `tools/` | Build scripts and the demo seeder |
 | `test/` | `node:test` suites |
 | `docs/` | Configuration, self-hosting and skinning guides |

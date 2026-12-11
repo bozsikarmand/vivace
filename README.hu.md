@@ -56,7 +56,7 @@ Cloudflare-fiók nem kell. Szükséges: **Node.js 22.13+** (beépített
 ```bash
 git clone https://github.com/bozsikarmand/vivace.git && cd vivace
 npm ci
-npm test          # node:test — config, checker, stats, storage, API
+npm test          # node:test — config, checker, stats, storage, API, i18n
 npm run demo      # build + kb. 90 napnyi szintetikus előzmény + kiszolgálás a :8787-es porton
 ```
 
@@ -79,7 +79,7 @@ percenként. A beállítások listája: [`.env.example`](.env.example).
 
 Megjegyzés: a [`web/themes/armands-ui.css`](web/themes/armands-ui.css) a szerző
 saját skinje, példaként arra, hogyan lehet tokenekkel átszínezni az oldalt
-(lásd [`docs/skinning.md`](docs/skinning.md)); az alapértelmezett megjelenés a
+(lásd [`docs/skinning.hu.md`](docs/skinning.hu.md)); az alapértelmezett megjelenés a
 `web/theme.css`.
 
 ## Gyors kezdés
@@ -164,16 +164,16 @@ incidents/*.md ─build▶ src/generated/incidents.js
 | `src/platforms/` | Vékony adapterek: `cloudflare/worker.js`, `node/server.js` |
 | `src/generated/` | A `status.yml`-ből és az `incidents/`-ből generált build-kimenet; kézzel nem szerkesztendő |
 | `schema.sql` | Adatbázisséma (D1 és SQLite) |
-| `web/` | Statikus frontend: `index.html`, `app.js`, `theme.css`, `themes/` |
+| `web/` | Statikus frontend: `index.html`, `app.js`, `i18n.js` (angol + magyar felületi szövegek), `theme.css`, `themes/` |
 | `tools/` | Build-szkriptek és a demóadat-generátor |
 | `test/` | `node:test` tesztkészletek |
 | `docs/` | Konfigurációs, saját üzemeltetési és skinelési útmutató |
 
 ## Konfiguráció és üzemeltetés
 
-- [`docs/config-reference.md`](docs/config-reference.md) — a `status.yml` összes mezője
-- [`docs/self-hosting.md`](docs/self-hosting.md) — Docker, Caddy, systemd, külső ellenőrzők
-- [`docs/skinning.md`](docs/skinning.md) — tématokenek, sötét mód, példa skin
+- [`docs/config-reference.hu.md`](docs/config-reference.hu.md) — a `status.yml` összes mezője
+- [`docs/self-hosting.hu.md`](docs/self-hosting.hu.md) — Docker, Caddy, systemd, külső ellenőrzők
+- [`docs/skinning.hu.md`](docs/skinning.hu.md) — tématokenek, sötét mód, példa skin
 
 A dokumentáció angol nyelvű.
 
