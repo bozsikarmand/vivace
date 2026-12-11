@@ -69,6 +69,7 @@ With Docker instead:
 
 ```bash
 docker compose up --build     # seeds an empty DB, serves on :8787 with checks off (CHECKS=on to probe)
+HOST_PORT=8788 docker compose up --build   # the same on another host port, if 8787 is taken
 docker compose down -v        # stop and remove the demo volume
 ```
 

@@ -71,6 +71,7 @@ Dockerrel:
 
 ```bash
 docker compose up --build     # üres DB-t feltölt, a :8787-en szolgál ki, ellenőrzések nélkül (CHECKS=on az éles lekérdezéshez)
+HOST_PORT=8788 docker compose up --build   # ugyanez másik porton, ha a 8787 foglalt
 docker compose down -v        # leállítás és a demókötet törlése
 ```
 
