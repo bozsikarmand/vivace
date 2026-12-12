@@ -104,3 +104,16 @@ test('barsDays caps at 90', () => {
   assert.equal(barsDays({ history_days: 365 }), 90);
   assert.equal(barsDays({ history_days: 30 }), 30);
 });
+
+test('service name may be a per-language mapping; falls back to the id', () => {
+  const c = validateConfig({
+    ...minimal,
+    services: [
+      { id: 'a', name: { hu: 'Késésfigyelő', en: 'Budapest Transit Delays' }, url: 'https://example.com' },
+      { id: 'b', url: 'https://example.com' },
+    ],
+  });
+  assert.deepEqual(c.services[0].name, { hu: 'Késésfigyelő', en: 'Budapest Transit Delays' });
+  assert.equal(c.services[1].name, 'b');
+  assert.throws(() => validateConfig({ ...minimal, services: [{ id: 'a', name: { de: 'X' }, url: 'https://example.com' }] }), /name\.de/);
+});

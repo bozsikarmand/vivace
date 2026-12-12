@@ -33,7 +33,7 @@ automatikusan újrabuildel).
 | Kulcs | Típus | Alapértelmezés | Megjegyzés |
 |---|---|---|---|
 | `id` | slug | kötelező | Kisbetűs `a-z0-9-`, egyedi. Az API és az ingest használja. |
-| `name` | string | = `id` | Megjelenített név. |
+| `name` | string \| `{lang: string}` | = `id` | Megjelenített név; leképezéssel nyelvenként külön név adható (mint a `page.title`-nél). |
 | `url` | URL | kötelező | Csak `http(s)`. |
 | `method` | `GET` \| `HEAD` | `GET` | Az `expect_body` `GET`-et igényel. |
 | `expect_status` | int 100–599 | `200` | Az egészségesnek tekintett HTTP-státusz. |

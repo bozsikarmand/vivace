@@ -72,7 +72,7 @@ function renderLangSwitch(langs, current, onChange) {
 function render(data, lang) {
   const t = STRINGS[lang] ?? STRINGS.en;
   const defaultLang = data.page?.lang ?? 'en';
-  const serviceNames = new Map(data.services.map((s) => [s.id, s.name]));
+  const serviceNames = new Map(data.services.map((s) => [s.id, pickText(s.name, lang, defaultLang) || s.id]));
 
   const pageTitle = pickText(data.page.title, lang, defaultLang);
   document.documentElement.lang = lang;
@@ -85,7 +85,7 @@ function render(data, lang) {
 
   renderOverall(data, t);
   const section = document.querySelector('#services');
-  section.replaceChildren(...data.services.map((s) => serviceCard(s, t)));
+  section.replaceChildren(...data.services.map((s) => serviceCard({ ...s, name: serviceNames.get(s.id) }, t)));
   renderIncidents(data.incidents ?? [], serviceNames, t);
   renderFooterLinks(data.page.links ?? []);
 }

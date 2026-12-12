@@ -91,7 +91,7 @@ export function validateConfig(raw) {
       } else {
         seen.add(s.id);
       }
-      if (typeof s.name !== 'string' || !s.name.trim()) errors.push(`${where}.name is required`);
+      const name = s.name === undefined ? '' : validateLocalised(s.name, `${where}.name`, errors);
       try {
         const u = new URL(s.url);
         if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error();
@@ -113,7 +113,8 @@ export function validateConfig(raw) {
       }
       return {
         id: s.id,
-        name: typeof s.name === 'string' && s.name.trim() ? s.name.trim() : (s.id ?? 'unnamed'),
+        // A plain string or a {lang: string} mapping; falls back to the id.
+        name: (typeof name === 'string' ? name : Object.values(name).some((v) => v.trim())) ? name : (s.id ?? 'unnamed'),
         url: s.url,
         method: s.method ?? 'GET',
         expect_status: s.expect_status ?? 200,

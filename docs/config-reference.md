@@ -32,7 +32,7 @@ restart the Node server, which rebuilds automatically via `npm start`).
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `id` | slug | required | Lowercase `a-z0-9-`, unique. Used in API and ingest. |
-| `name` | string | = `id` | Display name. |
+| `name` | string \| `{lang: string}` | = `id` | Display name; a mapping gives one name per language (like `page.title`). |
 | `url` | URL | required | `http(s)` only. |
 | `method` | `GET` \| `HEAD` | `GET` | `expect_body` requires `GET`. |
 | `expect_status` | int 100–599 | `200` | HTTP status considered healthy. |
