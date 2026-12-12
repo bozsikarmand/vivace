@@ -76,7 +76,9 @@ function render(data, lang) {
 
   const pageTitle = pickText(data.page.title, lang, defaultLang);
   document.documentElement.lang = lang;
-  document.title = `${pageTitle} — ${t.docSuffix}`;
+  // Skip the suffix when the configured title already ends with it.
+  const suffixed = pageTitle.toLowerCase().endsWith(t.docSuffix.toLowerCase());
+  document.title = suffixed ? pageTitle : `${pageTitle} — ${t.docSuffix}`;
   document.querySelector('#page-title').textContent = pageTitle;
   document.querySelector('#page-description').textContent = pickText(data.page.description, lang, defaultLang);
   document.querySelector('#updated').textContent = t.updated(data.generated_at, t.locale);
@@ -147,15 +149,16 @@ function applyTheme() {
   const { btn, vars, mode } = themeState;
   const set = themeState.dark ? vars.dark : vars.light;
   const entries = Object.entries(set ?? {}).filter(([k]) => /^--[a-z-]+$/.test(k));
-  if (entries.length) {
-    let style = document.querySelector('style[data-vivace-active-theme]');
-    if (!style) {
-      style = document.createElement('style');
-      style.dataset.vivaceActiveTheme = '';
-      document.head.appendChild(style);
-    }
-    style.textContent = `:root { ${entries.map(([k, v]) => `${k}: ${v}`).join('; ')} }`;
+  // Always rewrite the injected block: an empty set (e.g. a light theme that
+  // lives only in theme.css) must clear the previous set, or switching back
+  // from dark would keep the dark variables.
+  let style = document.querySelector('style[data-vivace-active-theme]');
+  if (!style) {
+    style = document.createElement('style');
+    style.dataset.vivaceActiveTheme = '';
+    document.head.appendChild(style);
   }
+  style.textContent = entries.length ? `:root { ${entries.map(([k, v]) => `${k}: ${v}`).join('; ')} }` : '';
   document.documentElement.dataset.vivaceDark = themeState.dark ? 'true' : 'false';
   if (mode === 'toggle' && btn) {
     btn.textContent = themeState.dark ? '☀️' : '🌙';
